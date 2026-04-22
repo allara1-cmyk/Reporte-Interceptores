@@ -22,8 +22,8 @@ public class ApiKeyInterceptor implements HandlerInterceptor {
 
     @Override
     public boolean preHandle(HttpServletRequest request,
-                             HttpServletResponse response,
-                             Object handler) {
+            HttpServletResponse response,
+            Object handler) {
         long inicio = System.currentTimeMillis();
         request.setAttribute("inicio", inicio);
 
@@ -54,9 +54,9 @@ public class ApiKeyInterceptor implements HandlerInterceptor {
 
     @Override
     public void postHandle(HttpServletRequest request,
-                           HttpServletResponse response,
-                           Object handler,
-                           ModelAndView modelAndView) {
+            HttpServletResponse response,
+            Object handler,
+            ModelAndView modelAndView) {
         String requestId = (String) request.getAttribute("requestId");
         log.info("[{}] POST-HANDLE: status {} para {}",
                 requestId, response.getStatus(), request.getRequestURI());
@@ -64,9 +64,9 @@ public class ApiKeyInterceptor implements HandlerInterceptor {
 
     @Override
     public void afterCompletion(HttpServletRequest request,
-                                HttpServletResponse response,
-                                Object handler,
-                                Exception ex) {
+            HttpServletResponse response,
+            Object handler,
+            Exception ex) {
         long inicio = (Long) request.getAttribute("inicio");
         long duracion = System.currentTimeMillis() - inicio;
         String requestId = (String) request.getAttribute("requestId");
