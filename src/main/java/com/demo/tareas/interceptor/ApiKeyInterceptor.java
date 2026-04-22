@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.HandlerInterceptor;
 import org.springframework.web.servlet.ModelAndView;
+import java.util.UUID;
 
 @Component
 public class ApiKeyInterceptor implements HandlerInterceptor {
@@ -26,7 +27,12 @@ public class ApiKeyInterceptor implements HandlerInterceptor {
         long inicio = System.currentTimeMillis();
         request.setAttribute("inicio", inicio);
 
-        log.info("ENTRADA: {} {} desde {}",
+        String requestId = UUID.randomUUID().toString();
+        request.setAttribute("requestId", requestId);
+        response.setHeader("X-Request-ID", requestId);
+
+        log.info("[{}] ENTRADA: {} {} desde {}",
+                requestId,
                 request.getMethod(),
                 request.getRequestURI(),
                 request.getRemoteAddr());
@@ -34,12 +40,12 @@ public class ApiKeyInterceptor implements HandlerInterceptor {
         String apiKey = request.getHeader(HEADER_API_KEY);
 
         if (apiKey == null || apiKey.isBlank()) {
-            log.warn("API Key ausente en {}", request.getRequestURI());
+            log.warn("[{}] API Key ausente en {}", requestId, request.getRequestURI());
             throw new ApiKeyInvalidaException("Header X-API-KEY es obligatorio");
         }
 
         if (!apiKeyValida.equals(apiKey)) {
-            log.warn("API Key inválida recibida: {}", apiKey);
+            log.warn("[{}] API Key inválida recibida: {}", requestId, apiKey);
             throw new ApiKeyInvalidaException("API Key inválida");
         }
 
@@ -51,8 +57,9 @@ public class ApiKeyInterceptor implements HandlerInterceptor {
                            HttpServletResponse response,
                            Object handler,
                            ModelAndView modelAndView) {
-        log.info("POST-HANDLE: status {} para {}",
-                response.getStatus(), request.getRequestURI());
+        String requestId = (String) request.getAttribute("requestId");
+        log.info("[{}] POST-HANDLE: status {} para {}",
+                requestId, response.getStatus(), request.getRequestURI());
     }
 
     @Override
@@ -62,8 +69,10 @@ public class ApiKeyInterceptor implements HandlerInterceptor {
                                 Exception ex) {
         long inicio = (Long) request.getAttribute("inicio");
         long duracion = System.currentTimeMillis() - inicio;
+        String requestId = (String) request.getAttribute("requestId");
 
-        log.info("SALIDA: {} {} - status {} - {}ms {}",
+        log.info("[{}] SALIDA: {} {} - status {} - {}ms {}",
+                requestId,
                 request.getMethod(),
                 request.getRequestURI(),
                 response.getStatus(),
